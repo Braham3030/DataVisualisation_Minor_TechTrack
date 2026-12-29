@@ -207,12 +207,14 @@
                 .attr("width", d => {
                     const callSign = d.callSign ? d.callSign.toLowerCase().trim() : '';
                     const isMatch = query !== '' && callSign.includes(query);
-                    return isMatch ? 50 : currentSize;
+                    const isHovered = hoveredFlight?.id === d.id;
+                    return isMatch || isHovered ? 50 : currentSize;
                 })
                 .attr("height", d => {
                     const callSign = d.callSign ? d.callSign.toLowerCase().trim() : '';
                     const isMatch = query !== '' && callSign.includes(query);
-                    return isMatch ? 50 : currentSize;
+                    const isHovered = hoveredFlight?.id === d.id;
+                    return isMatch || isHovered ? 50 : currentSize;
                 })
                 .each(function(d) {
                     const callSign = d.callSign ? d.callSign.toLowerCase().trim() : '';
@@ -371,6 +373,21 @@
         path = d3.geoPath(projection);
 
         svg = d3.select(svgContainer);
+
+        svg.on("click.flightFallback", async (event) => {
+    const plane = document
+        .elementFromPoint(event.clientX, event.clientY)
+        ?.closest("image.flight");
+
+    if (!plane) return;
+
+    const d = d3.select(plane).datum();
+    if (!d) return;
+
+    selectedFlight = { ...d, estArrivalAirport: "Loading..." };
+    const details = await fetchFlightDetails(d.id);
+    selectedFlight = { ...selectedFlight, ...details };
+});
 
         mapDrawing({ svg, path });
 
