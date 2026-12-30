@@ -51,6 +51,46 @@
     // For flight stats on card
     let selectedFlight = null;
 
+    let closingFlight = null;
+
+    let flightPointerStart = null;
+
+    const showFlight = async (flight, x, y) => {
+        hoveredFlight = flight;
+        mouseX = x;
+        mouseY = y;
+
+        selectedFlight = { ...flight, estArrivalAirport: 'Loading...' };
+
+        const details = await fetchFlightDetails(flight.id);
+        if (selectedFlight?.id === flight.id) {
+            selectedFlight = { ...selectedFlight, ...details };
+        }
+    };
+
+    const closeFlight = () => {
+    closingFlight = null;
+
+    if (selectedFlight && svgContainer) {
+        const plane = [...svgContainer.querySelectorAll('image.flight')]
+            .find(node => d3.select(node).datum()?.id === selectedFlight.id);
+
+        if (plane) {
+            const rect = plane.getBoundingClientRect();
+            closingFlight = {
+                id: selectedFlight.id,
+                x: rect.x,
+                y: rect.y,
+                width: rect.width,
+                height: rect.height
+            };
+        }
+    }
+
+    hoveredFlight = null;
+    selectedFlight = null;
+};
+
     // Aircraft sizes
     let iconSize = 25;
     let currentSize;
@@ -157,10 +197,12 @@
 
         // 'params' is the object that is getting passed to the html
         // The 'key' property is used to match the animation with its endpoint
-        fallback(node, params) {
+        fallback(node) {
+            const opacity = Number(getComputedStyle(node).opacity) || 1;
             return {
                 duration: 200,
-                easing: cubicOut
+                easing: cubicOut,
+                css: (t) => `opacity: ${t * opacity}`
             };
         }
     })
@@ -313,6 +355,7 @@
 
             // Event listeners for when the mouse enters the aircraft icon
             .on("mouseover", (event, d) => {
+                if (selectedFlight) return;
                 // Store the flight data to trigger the Svelte tooltip component
                 hoveredFlight = d;
                 // Get mouse coordinates to position the tooltip div element
@@ -329,6 +372,8 @@
 
             // This updates coordinates while moving the mouse within the icon, which ensures the tooltip will follow the mouse cursor
             .on("mousemove", (event) => {
+                if (selectedFlight) return;
+                
                 mouseX = event.pageX;
                 mouseY = event.pageY;
             })
@@ -337,9 +382,10 @@
             .on("mouseout", (event, d) => {
 
                 // If the flight is clicked or selected, do not clear the hover state. Which keeps the aircraft highlighted
-                if (selectedFlight && selectedFlight.id === d.id) {
-                    return;
-                }
+                // if (selectedFlight && selectedFlight.id === d.id) {
+                //     return;
+                // }
+                if (selectedFlight) return;
                 // Clear the hover state to hide the tooltip
                 hoveredFlight = null;
 
@@ -374,20 +420,48 @@
 
         svg = d3.select(svgContainer);
 
-        svg.on("click.flightFallback", async (event) => {
-    const plane = document
-        .elementFromPoint(event.clientX, event.clientY)
-        ?.closest("image.flight");
+//         svg.on("click.flightFallback", async (event) => {
+//     const plane = document
+//         .elementFromPoint(event.clientX, event.clientY)
+//         ?.closest("image.flight");
 
-    if (!plane) return;
+//     if (!plane) return;
 
-    const d = d3.select(plane).datum();
-    if (!d) return;
+//     const d = d3.select(plane).datum();
+//     if (!d) return;
 
-    selectedFlight = { ...d, estArrivalAirport: "Loading..." };
-    const details = await fetchFlightDetails(d.id);
-    selectedFlight = { ...selectedFlight, ...details };
-});
+//     selectedFlight = { ...d, estArrivalAirport: "Loading..." };
+//     const details = await fetchFlightDetails(d.id);
+//     selectedFlight = { ...selectedFlight, ...details };
+// });
+
+        svg.on("mousedown.flightFallback", (event) => {
+            const plane = document
+                .elementFromPoint(event.clientX, event.clientY)
+                ?.closest("image.flight");
+
+            flightPointerStart = {
+                x: event.clientX,
+                y: event.clientY,
+                flight: plane ? d3.select(plane).datum() : null
+            };
+        });
+
+        svg.on("mouseup.flightFallback", (event) => {
+            const start = flightPointerStart;
+            flightPointerStart = null;
+
+            if (!start?.flight) return;
+
+            const moved = Math.hypot(
+                event.clientX - start.x,
+                event.clientY - start.y
+            );
+
+            if (moved <= 5) {
+                showFlight(start.flight, event.pageX, event.pageY);
+            }
+        });
 
         mapDrawing({ svg, path });
 
@@ -435,6 +509,15 @@
     <!-- Here the width and height are determined by the size of the window that is being used. -->
     <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
 
+    {#if closingFlight}
+    <div
+        class="flight-return-anchor"
+        style={`left:${closingFlight.x}px; top:${closingFlight.y}px; width:${closingFlight.width}px; height:${closingFlight.height}px;`}
+        in:receive={{ key: closingFlight.id }}
+        on:introend={() => closingFlight = null}
+    ></div>
+    {/if}
+
     <!-- Title -->
      {#if !selectedFlight}
      <div class="searchWrapper" transition:fly="{{ y: -200, duration: 200, easing: quintOut }}">
@@ -478,7 +561,7 @@
     <!-- In svelte, not using the capital letters will result in using the tag as html instead of javascript. -->
     <FlightCard
     selectedFlight={selectedFlight}
-    on:close={() => selectedFlight = null}
+    on:close={closeFlight}
     receive={receive}
     send={send}
     />

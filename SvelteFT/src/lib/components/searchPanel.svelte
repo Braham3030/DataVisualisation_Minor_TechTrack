@@ -102,6 +102,14 @@
         </ul>
     {/if}
     
+    <div class="flightHistory">
+        <details class="flightHistoryBox">
+            <summary>Selected history</summary>
+            <div>
+                <p>flight...</p>
+            </div>
+        </details>
+    </div>
 </div>
 
 <style>
@@ -266,13 +274,14 @@
 
             > label > input {
                 width: 65%;
+                
             }
             > .search-button {
-            opacity: 1;
-            padding: 1rem;
-            cursor: pointer;
-            pointer-events: all;
-        }
+                opacity: 1;
+                padding: 1rem;
+                cursor: pointer;
+                pointer-events: all;
+            }
     }
 
     .search-wrapper:has(input:not(:placeholder-shown)) label > span {
@@ -317,6 +326,36 @@
             box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
 
             transition: all 0.8s cubic-bezier(0.33, 0.72, 0, 1.18);
+        }
+    }
+    
+    .flightHistory {
+        border: 2px solid red;
+        
+
+        > .flightHistoryBox {
+            border: 2px solid green;
+            padding: 0rem;
+            transition: all 0.8s cubic-bezier(0.33, 0.72, 0, 1.18);
+
+            > summary {
+                font-size: 20px;
+                font-weight: bold;
+                cursor: pointer;
+                padding: 2rem;
+                list-style: none;
+                border: 2px solid blue;
+            }
+            
+            &::details-content {
+                padding: 0rem;
+
+                transition: all 0.8s cubic-bezier(0.33, 0.72, 0, 1.18);
+            }
+
+            &[open]::details-content {
+                padding: 4rem;
+            }
         }
     }
     
