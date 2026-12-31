@@ -114,7 +114,7 @@
 
 <style>
 
-    .panel-container {
+    /* .panel-container {
             position: absolute;
             bottom: 0%;
             left: 2%;
@@ -135,26 +135,23 @@
             transition: max-height 0.8s cubic-bezier(0.33, 0.72, 0, 1.18),
                         min-height 0.8s cubic-bezier(0.33, 0.72, 0, 1.18),
                         padding 0.3s cubic-bezier(0.33, 0.72, 0, 1.18);
-            
-            /* Change here to add glass effect */
-            /* From https://css.glass */
-/* 
-            background: rgba(0, 0, 0, 0.11);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-            backdrop-filter: blur(4.5px);
-            -webkit-backdrop-filter: blur(4.5px);
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            
-            border-radius: 15px;
-            z-index: 2000;
+        } */
 
+        .panel-container {
+            position: absolute;
+            bottom: 0%;
+            left: 0%;
             color: white;
-
+            min-height: 80px;
+            max-height: 80px;
+            width: 100%;
+            padding: 1rem;
             overflow: hidden;
-            max-height: 90px;
 
-            transition: max-height 0.3s ease-in-out;
-             */
+            background-color: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 2000;
         }
 
         .panel-container.open {
