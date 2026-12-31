@@ -102,14 +102,14 @@
         </ul>
     {/if}
     
-    <div class="flightHistory">
+    <!-- <div class="flightHistory">
         <details class="flightHistoryBox">
             <summary>Selected history</summary>
             <div>
                 <p>flight...</p>
             </div>
         </details>
-    </div>
+    </div> -->
 </div>
 
 <style>
