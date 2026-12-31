@@ -329,7 +329,7 @@
         }
     }
     
-    .flightHistory {
+    /* .flightHistory {
         border: 2px solid red;
         
 
@@ -357,7 +357,7 @@
                 padding: 4rem;
             }
         }
-    }
+    } */
     
         /* .search-wrapper {
             display: flex;
