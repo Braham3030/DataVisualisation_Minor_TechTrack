@@ -104,7 +104,6 @@
 
         // isLocating = false;
 
-        
 
             
             // The globe rotation animation 

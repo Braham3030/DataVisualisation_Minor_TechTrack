@@ -5,21 +5,25 @@ export const interactions = ({ svg, projection, path, initialScale, updateFlight
 
     // I am using sensitivity here, because sensitivt is being used active here
     let sensitivity = 0.25;
+    let isPinching = false;
 
 const drag = d3.drag()
+        .touchable(() => true)
         .filter((event) => {
-            // if (event.target.closest("image.flight")) return false;
-            // return !event.ctrlKey && !event.button;
+            if (event.touches?.length > 1) {
+                isPinching = true;
+                return false;
+            }
 
             const touch = event.changedTouches?.[0];
-    const x = touch?.clientX ?? event.clientX;
-    const y = touch?.clientY ?? event.clientY;
-    const hit = Number.isFinite(x) && Number.isFinite(y)
-        ? document.elementFromPoint(x, y)
-        : event.target;
+            const x = touch?.clientX ?? event.clientX;
+            const y = touch?.clientY ?? event.clientY;
+            const hit = Number.isFinite(x) && Number.isFinite(y)
+                ? document.elementFromPoint(x, y)
+                : event.target;
 
-    if (hit?.closest?.("image.flight")) return false;
-    return !event.ctrlKey && !event.button;
+            if (hit?.closest?.("image.flight")) return false;
+            return !event.ctrlKey && !event.button;
         })
         .on("start", (event) => {
             if (onUserInteraction) onUserInteraction();
@@ -27,6 +31,7 @@ const drag = d3.drag()
         })
 
         .on("drag", (event) => {
+            if (isPinching) return;
             if (onUserInteraction) onUserInteraction();
             // const sensitivity = 0.25
             const currentRotate = projection.rotate()
@@ -50,15 +55,14 @@ const drag = d3.drag()
 
 
         const zoom = d3.zoom()
+        .touchable(() => true)
         .scaleExtent([0.5, 30])
 
         // Here I filter between the zoom types. In order to stop the conflict
         .filter((event) => {
             if (event.type === 'wheel') return true;
-            if (event.touches?.length >= 2) return true;
-            // if (event.type && event.touches.length >= 2) return true;
-
-            return false;
+            isPinching = event.touches?.length >= 2;
+            return isPinching;
         })
         .on("zoom", event => {
             if (onUserInteraction) onUserInteraction();
@@ -89,6 +93,9 @@ const drag = d3.drag()
         
         // Here I call the drag and zoom function to enable the zoom and drag on the globe
         svg
+        .on("touchend.pinchGuard touchcancel.pinchGuard", (event) => {
+            isPinching = event.touches?.length >= 2;
+        })
         .call(drag)
         .call(zoom);
 
